@@ -14396,6 +14396,12 @@ _dprintf("%s: set autowan_ifnames to be \"eth0 eth1\"\n", __func__);
 		nvram_set("wired_ifnames", "eth4 eth3 eth2 eth1");
 #endif
 
+#if defined(TY6201_BCM)
+		nvram_set_int("led_pwr_gpio", 1|GPIO_ACTIVE_LOW);
+		nvram_set_int("led_wan_gpio", 15|GPIO_ACTIVE_LOW);
+		nvram_set_int("btn_wps_gpio", 4|GPIO_ACTIVE_LOW);
+		nvram_set_int("btn_rst_gpio", 9|GPIO_ACTIVE_LOW);
+#else
 		nvram_unset("sb/0/ledbh39");
 		nvram_unset("sb/1/ledbh7");
 
@@ -14405,6 +14411,7 @@ _dprintf("%s: set autowan_ifnames to be \"eth0 eth1\"\n", __func__);
 		nvram_set_int("led_wan_normal_gpio", 28|GPIO_ACTIVE_LOW);
 		nvram_set_int("btn_wps_gpio", 8|GPIO_ACTIVE_LOW);
 		nvram_set_int("btn_rst_gpio", 9|GPIO_ACTIVE_LOW);
+#endif
 
 #if 0
 #ifdef RTCONFIG_XHCIMODE
