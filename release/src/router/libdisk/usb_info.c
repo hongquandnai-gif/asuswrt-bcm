@@ -2353,3 +2353,11 @@ char *get_gobi_portpath(){
 	return "";
 }
 #endif
+
+#if defined(TY6201_BCM) && !defined(RTCONFIG_USB_MODEM)
+int is_usb_modem_ready(int wan_type)
+{
+	(void)wan_type;
+	return 0;
+}
+#endif
