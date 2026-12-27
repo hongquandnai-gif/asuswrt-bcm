@@ -5263,7 +5263,7 @@ void init_others(void)
 #ifdef GTAX6000
 	update_cfe_ax6000();
 #endif
-#ifdef RTAX56U
+#if defined(RTAX56U) && !defined(TY6201_BCM)
 	/* restore LED 16 active high/low status (refer cfe) */
 	system("sw 0xff803014 0xffffffff");
 #endif
