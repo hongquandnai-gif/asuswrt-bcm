@@ -1270,13 +1270,13 @@ static bp_elem_t g_rt_ax56u[] = {
 #endif
     {bp_usButtonIdx,             .u.us = 1},
     {bp_usButtonExtIntr,         .u.us = BP_EXT_INTR_1|BP_EXT_INTR_TYPE_IRQ_SENSE_EDGE|BP_EXT_INTR_TYPE_IRQ_LOW_LEVEL},
-    {bp_usGpio_Intr,             .u.us = BP_GPIO_8_AL},
+    {bp_usGpio_Intr,             .u.us = BP_GPIO_4_AL},
 #if defined(_CFE_)
     {bp_usButtonAction,          .u.us = BP_BTN_ACTION_SES | BP_BTN_TRIG_PRESS  },
 #endif
 
-    {bp_usGpioLedWL1Act,         .u.us = BP_GPIO_7_AL | BP_LED_USE_GPIO},	/* WLAN_5G_ACT */
-    {bp_usGpioLedWL0Act,         .u.us = BP_GPIO_39_AL | BP_LED_USE_GPIO},	/* WLAN_2G_ACT, must use BP_LED_USE_GPIO */
+    // {bp_usGpioLedWL1Act,         .u.us = BP_GPIO_7_AL | BP_LED_USE_GPIO},	/* WLAN_5G_ACT */
+    // {bp_usGpioLedWL0Act,         .u.us = BP_GPIO_39_AL | BP_LED_USE_GPIO},	/* WLAN_2G_ACT, must use BP_LED_USE_GPIO */
 
     {bp_usGphyBaseAddress,       .u.us = BCM947622_PHY_BASE},
     {bp_ucPhyType0,              .u.uc = BP_ENET_NO_PHY},
@@ -1295,20 +1295,20 @@ static bp_elem_t g_rt_ax56u[] = {
     {bp_ulPhyId3,                .u.ul = BP_PHY_ID_3 | CONNECTED_TO_EXTERN_SW},
 
     /* WAN_LNKACT */
-	{bp_usIntfId,                .u.us = 0},
-    {bp_usIntfType,              .u.us = BP_INTF_TYPE_GPHY},
-    {bp_usPortNum,               .u.us = 0},
-    {bp_usNetLed3,               .u.us = BP_GPIO_28_AL},
-    {bp_ulNetLedActivity,        .u.ul = BP_NET_LED_ACTIVITY_ALL},
-    {bp_usIntfEnd},
+    // {bp_usIntfId,                .u.us = 0},
+    // {bp_usIntfType,              .u.us = BP_INTF_TYPE_GPHY},
+    // {bp_usPortNum,               .u.us = 0},
+    // {bp_usNetLed3,               .u.us = BP_GPIO_28_AL},
+    // {bp_ulNetLedActivity,        .u.ul = BP_NET_LED_ACTIVITY_ALL},
+    // {bp_usIntfEnd},
 
-    {bp_usUsbPwrOn0,             .u.us = BP_GPIO_80_AH},
-    {bp_usUsbPwrFlt0,            .u.us = BP_GPIO_79_AL},
-    {bp_usUsbPwrOn1,             .u.us = BP_GPIO_82_AH},
-    {bp_usUsbPwrFlt1,            .u.us = BP_GPIO_81_AL},
+    // {bp_usUsbPwrOn0,             .u.us = BP_GPIO_80_AH},
+    // {bp_usUsbPwrFlt0,            .u.us = BP_GPIO_79_AL},
+    // {bp_usUsbPwrOn1,             .u.us = BP_GPIO_82_AH},
+    // {bp_usUsbPwrFlt1,            .u.us = BP_GPIO_81_AL},
 
-    {bp_usGpioLedReserved,       .u.us = BP_GPIO_16_AL},		/* Power LED */
-    {bp_usGpioLedReserved,       .u.us = BP_GPIO_27_AL},
+    {bp_usGpioLedReserved,       .u.us = BP_GPIO_1_AL},		/* Power LED */
+    {bp_usGpioLedReserved,       .u.us = BP_GPIO_15_AL},		/* WAN LED */
 
     /* reset-gpio for the external switch. */
     {bp_usGpioInitState,         .u.us = BP_GPIO_10_AH},
