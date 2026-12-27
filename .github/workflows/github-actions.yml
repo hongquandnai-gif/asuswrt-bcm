@@ -1,81 +1,103 @@
-name: Build testing 
-run-name: "Building images 🚀"
-on: [push, pull_request]
-jobs:          
-    build-job:
-      name: Build
-      runs-on: ubuntu-latest
-      strategy:
-        fail-fast: false
-        matrix:
-          cfg:
-            - { model: "rt-ax56u",            sdk: "src-rt-5.02axhnd.675x",    skip: false }
-      container:
-        image: paldier/swrt-docker-bcm:latest
-        env:
-          MODELCFG: ${{ matrix.cfg.model }}
-          SDK: ${{ matrix.cfg.sdk }}
-          SKIP_BUILD: ${{ matrix.cfg.skip }}
-          GIT_REPO: "https://github.com/SWRT-dev/asuswrt-bcm.git"
-          PROJECT_DIR: "/project/asuswrt-bcm"
-          PROJECTBASEDIR: "/project" # REMOVE_ME: Fixes https://github.com/SonarSource/sonarcloud-github-action/pull/58
-        options: --user docker 
-        volumes:
-          - /mnt:/project # HACK: Use /mnt partition since bigger than others. This prevents to run out of space
-      steps:
-        - name: Run debug commands - post
-          run: |
-            cd /
-            echo "--- Disk available ----"
-            df -h
-        - name: Fix permissions in docker image
-          if: matrix.cfg.skip == false
-          run: |
-            sudo chown -R docker:docker /github/home /home/docker /project
-        - name: "Fetch code"
-          if: matrix.cfg.skip == false
-          run: |
-            cd /project
-            if [[ $SKIP_BUILD == "true" ]]; then
-              echo "Skipping build!"
-              exit 0
+name: Build TY6201_BCM ROM
+run-name: "Building TY6201_BCM (512MB, SKY85755-11) 🚀"
+on:
+  push:
+    branches:
+      - ty6201-bcm
+  workflow_dispatch:
+jobs:
+  build-job:
+    name: Build TY6201_BCM
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cfg:
+          - { model: "rt-ax56u", sdk: "src-rt-5.02axhnd.675x", skip: false }
+    container:
+      image: paldier/swrt-docker-bcm:latest
+      env:
+        MODELCFG: ${{ matrix.cfg.model }}
+        SDK: ${{ matrix.cfg.sdk }}
+        SKIP_BUILD: ${{ matrix.cfg.skip }}
+        GIT_REPO: "https://github.com/${{ github.repository }}.git"
+        PROJECT_DIR: "/project/asuswrt-bcm"
+        PROJECTBASEDIR: "/project"
+      options: --user docker
+      volumes:
+        - /mnt:/project
+    steps:
+      - name: Check disk space
+        run: |
+          cd /
+          echo "--- Disk available ----"
+          df -h
+      - name: Fix permissions in docker image
+        if: matrix.cfg.skip == false
+        run: |
+          sudo chown -R docker:docker /github/home /home/docker /project /github/workspace
+      - name: Fetch code
+        if: matrix.cfg.skip == false
+        run: |
+          cd /project
+          export BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}"
+          echo "Fetching code from ${GIT_REPO} branch ${BRANCH}"
+          git clone --depth 1 --branch "${BRANCH}" "${GIT_REPO}"
+          ls /home/docker
+      - name: Build
+        if: matrix.cfg.skip == false
+        run: |
+          echo "----- Space available -----"
+          df -h
+          echo "----- I am: $(id) -----"
+          cd "${PROJECT_DIR}/release/${SDK}"
+          echo "----- Files in dir: $(pwd) -----"
+          ls -alh
+          echo "----- Setting toolchains for ${SDK} -----"
+          sudo /home/docker/envs/bcm.sh
+          echo "----- Check envs dir -----"
+          ls -alh /home/docker/envs/
+          echo "----- Debugging env vars -----"
+          env
+          echo "----- BUILD ${MODELCFG} (TY6201_BCM) -----"
+          make "${MODELCFG}"
+      - name: Package & verify firmware image
+        if: matrix.cfg.skip == false
+        run: |
+          set -euo pipefail
+          IMG_DIR="${PROJECT_DIR}/release/${SDK}/image"
+          OUT_DIR="${GITHUB_WORKSPACE}/out"
+          mkdir -p "${OUT_DIR}"
+          echo "----- Generated images -----"
+          ls -lh "${IMG_DIR}/"
+          shopt -s nullglob
+          for f in "${IMG_DIR}"/*.w "${IMG_DIR}"/*.trx "${IMG_DIR}"/*.pkgtb "${IMG_DIR}"/*.bin; do
+            cp -v "${f}" "${OUT_DIR}/"
+          done
+          cd "${OUT_DIR}"
+          echo "----- Packaged files -----"
+          ls -lh
+          W_FILES=(*.w)
+          if [ ${#W_FILES[@]} -eq 0 ]; then
+            echo "ERROR: No .w firmware image found in ${OUT_DIR}!" >&2
+            exit 1
+          fi
+          MAX_BYTES=52428800
+          for wf in "${W_FILES[@]}"; do
+            SIZE_BYTES=$(stat -c%s "${wf}")
+            echo "Image ${wf}: ${SIZE_BYTES} bytes (limit: ${MAX_BYTES} bytes = 50 MiB mtd0)"
+            if [ "${SIZE_BYTES}" -ge "${MAX_BYTES}" ]; then
+              echo "ERROR: Image ${wf} exceeds 50 MiB mtd0 partition limit!" >&2
+              exit 1
             fi
-            if [[ $GITHUB_REF_TYPE == "tag" ]]; then
-                export TAG="${GITHUB_REF#refs/tags/}"
-                echo "Fetching code from tag $TAG"
-            else
-                export BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}"
-                echo "Fetching code from branch $BRANCH"
-            fi
-
-            if git clone --depth 1 --branch "${TAG:-$BRANCH}" "$GIT_REPO"; then
-                echo "Code fetched successfully."
-            else
-                echo "Failed to fetch code. Check the repository and settings."
-                exit 1
-            fi
-
-            ls /home/docker
-        - name: "Build"
-          if: matrix.cfg.skip == false
-          run: |
-            if [[ $SKIP_BUILD == "true" ]]; then
-              echo "Skipping build!"
-              exit 0
-            fi
-            echo "----- Space available -----"
-            df -h
-            echo "----- I am: $(id) -----"
-            cd ${PROJECT_DIR}/release/${SDK}
-            echo "----- Files in dir: $(pwd) -----"
-            ls -alh
-            echo "----- Setting toolchains for ${SDK} -----"
-            sudo /home/docker/envs/bcm.sh
-            echo "----- Check envs dir ---------"
-
-            ls -alh /home/docker/envs/
-            echo "----- Debugging env vars -----"
-            env
-
-            echo "----- BUILD ${MODELCFG}-----"
-            make "${MODELCFG}"
+          done
+          sha256sum * > SHA256SUMS.txt
+          echo "----- SHA256SUMS.txt -----"
+          cat SHA256SUMS.txt
+      - name: Upload ROM artifact
+        if: matrix.cfg.skip == false
+        uses: actions/upload-artifact@v4
+        with:
+          name: TY6201_BCM-512MB-SKY85755-ROM
+          path: out/
+          retention-days: 30
