@@ -1,0 +1,5 @@
+{
+  "name": "TY6201 BCM Firmware Guide",
+  "description": "Hướng dẫn kỹ thuật biên dịch và tinh chỉnh firmware Asuswrt-BCM / SWRT cho Tianyi TY6201 (BCM6755, 512MB RAM, FEM SKY85755-11).",
+  "requestFramePermissions": []
+}

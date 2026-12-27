@@ -7,7 +7,7 @@
 # of manually tagging changed functions as abandoned in romtable.S for each chip.
 #
 # At build time, an MD5 checksum is calculated for the disassembly of each symbol using the latest
-# source code. This script compares the checksums against the corresponding symbol’s checksum for ROM.
+# source code. This script compares the checksums against the corresponding symbolï¿½s checksum for ROM.
 # If there is a match, the symbol can be used from ROM. If there is a mismatch, then the symbol is
 # abandoned and used from RAM.
 #
