@@ -2911,3 +2911,12 @@ int set_wltxpower_swrt(void)
 	return 0;
 }
 #endif
+
+#if defined(TY6201_BCM) && !defined(RTCONFIG_MEDIA_SERVER)
+int find_dms_dbdir_candidate(char *dbdir)
+{
+	if (dbdir)
+		dbdir[0] = '\0';
+	return 0;
+}
+#endif
