@@ -67,11 +67,16 @@ jobs:
           set -euo pipefail
           IMG_DIR="${PROJECT_DIR}/release/${SDK}/image"
           OUT_DIR="${GITHUB_WORKSPACE}/out"
+          KCFG="${PROJECT_DIR}/release/${SDK}/kernel/linux-4.1/.config"
+          echo "----- Verify kernel SquashFS-XZ support -----"
+          grep -E "^CONFIG_SQUASHFS=y|^CONFIG_SQUASHFS_XZ=y" "${KCFG}"
+          grep -q "^CONFIG_SQUASHFS=y$" "${KCFG}"
+          grep -q "^CONFIG_SQUASHFS_XZ=y$" "${KCFG}"
           mkdir -p "${OUT_DIR}"
           echo "----- Generated images -----"
           ls -lh "${IMG_DIR}/"
           shopt -s nullglob
-          for f in "${IMG_DIR}"/*.w "${IMG_DIR}"/*.trx "${IMG_DIR}"/*.pkgtb "${IMG_DIR}"/*.bin; do
+          for f in "${IMG_DIR}"/*.w "${IMG_DIR}"/*.md5; do
             cp -v "${f}" "${OUT_DIR}/"
           done
           cd "${OUT_DIR}"
