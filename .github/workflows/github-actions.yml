@@ -1,5 +1,5 @@
 name: Build TY6201_BCM ROM
-run-name: "Building TY6201_BCM (512MB, SKY85755-11) 🚀"
+run-name: "Building TY6201_BCM (512MB, SKY85755-11, TY6201 CFE) 🚀"
 on:
   push:
     branches:
@@ -68,6 +68,19 @@ jobs:
           IMG_DIR="${PROJECT_DIR}/release/${SDK}/image"
           OUT_DIR="${GITHUB_WORKSPACE}/out"
           KCFG="${PROJECT_DIR}/release/${SDK}/kernel/linux-4.1/.config"
+          echo "----- Verify TY6201_BCM CFE binaries were used -----"
+          CFERAM_SHA=$(sha256sum "${PROJECT_DIR}/release/${SDK}/targets/947622GW/bootfs/cferam.000" | awk '{print $1}')
+          CFEROM_SHA=$(sha256sum "${PROJECT_DIR}/release/${SDK}/targets/cfe/cfe47622rom.bin" | awk '{print $1}')
+          echo "bootfs/cferam.000 sha256: ${CFERAM_SHA}"
+          echo "cfe/cfe47622rom.bin sha256: ${CFEROM_SHA}"
+          if [ "${CFERAM_SHA}" != "fed4fe0d3a13908cb256c31c4e01aa340d64c19d8a68b437e93f1bc01fa9ca67" ]; then
+            echo "ERROR: cferam.000 does NOT match TY6201_BCM B5.2.9 cfe47622ram.bin!" >&2
+            exit 1
+          fi
+          if [ "${CFEROM_SHA}" != "2e045990b8005cb8bf8bde966c10b757ec62124b556866899732413bd6673d04" ]; then
+            echo "ERROR: cfe47622rom.bin does NOT match TY6201_BCM B5.2.9 cfe47622rom.bin!" >&2
+            exit 1
+          fi
           echo "----- Verify kernel SquashFS-XZ support -----"
           grep -E "^CONFIG_SQUASHFS=y|^CONFIG_SQUASHFS_XZ=y" "${KCFG}"
           grep -q "^CONFIG_SQUASHFS=y$" "${KCFG}"
